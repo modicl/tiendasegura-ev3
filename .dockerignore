@@ -1,0 +1,14 @@
+.git
+.github
+data
+docs
+reports
+tests
+jenkins
+monitoring
+ci
+venv
+.venv
+.env
+__pycache__
+.pytest_cache

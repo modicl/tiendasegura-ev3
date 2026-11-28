@@ -1,0 +1,49 @@
+{
+  "title": "TiendaSegura - Monitorización de producción",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": {"from": "now-15m", "to": "now"},
+  "panels": [
+    {
+      "id": 1, "title": "Logins exitosos vs fallidos (tasa por segundo)",
+      "type": "timeseries", "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "fieldConfig": {"defaults": {"unit": "reqps"}, "overrides": []},
+      "targets": [
+        {"expr": "rate(tiendasegura_login_exitoso_total[1m])", "legendFormat": "exitosos"},
+        {"expr": "rate(tiendasegura_login_fallido_total[1m])", "legendFormat": "fallidos"}
+      ]
+    },
+    {
+      "id": 2, "title": "Intentos bloqueados por fuerza bruta",
+      "type": "stat", "gridPos": {"h": 8, "w": 6, "x": 12, "y": 0},
+      "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "thresholds": {"steps": [
+        {"color": "green", "value": null}, {"color": "red", "value": 1}]}}},
+      "targets": [{"expr": "increase(tiendasegura_login_bloqueado_total[15m])"}]
+    },
+    {
+      "id": 3, "title": "Accesos denegados (403) - control de acceso",
+      "type": "stat", "gridPos": {"h": 8, "w": 6, "x": 18, "y": 0},
+      "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "thresholds": {"steps": [
+        {"color": "green", "value": null}, {"color": "orange", "value": 1}, {"color": "red", "value": 10}]}}},
+      "targets": [{"expr": "increase(tiendasegura_acceso_denegado_total[15m])"}]
+    },
+    {
+      "id": 4, "title": "Disponibilidad de la aplicación (up)",
+      "type": "stat", "gridPos": {"h": 6, "w": 6, "x": 0, "y": 8},
+      "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {"0": {"text": "CAÍDA", "color": "red"}, "1": {"text": "OK", "color": "green"}}}]}},
+      "targets": [{"expr": "up{job=\"tiendasegura\"}"}]
+    },
+    {
+      "id": 5, "title": "Latencia de peticiones HTTP (p95, por ruta)",
+      "type": "timeseries", "gridPos": {"h": 8, "w": 12, "x": 6, "y": 8},
+      "fieldConfig": {"defaults": {"unit": "s"}},
+      "targets": [{"expr": "histogram_quantile(0.95, sum(rate(flask_http_request_duration_seconds_bucket[5m])) by (le, path))", "legendFormat": "{{path}}"}]
+    },
+    {
+      "id": 6, "title": "Peticiones HTTP por código de estado",
+      "type": "timeseries", "gridPos": {"h": 8, "w": 6, "x": 18, "y": 8},
+      "targets": [{"expr": "sum by (status) (rate(flask_http_request_total[1m]))", "legendFormat": "{{status}}"}]
+    }
+  ]
+}

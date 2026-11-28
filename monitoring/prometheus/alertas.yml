@@ -1,0 +1,38 @@
+groups:
+  - name: tiendasegura-seguridad
+    rules:
+      - alert: PosibleFuerzaBrutaLogin
+        expr: increase(tiendasegura_login_bloqueado_total[1m]) > 0
+        for: 0m
+        labels:
+          severidad: alta
+        annotations:
+          resumen: "Se bloquearon intentos de login por fuerza bruta"
+          descripcion: "El contador tiendasegura_login_bloqueado_total aumentó en el último minuto. Revisar el origen de los intentos."
+
+      - alert: TasaAltaDeLoginsFallidos
+        expr: rate(tiendasegura_login_fallido_total[2m]) > 0.5
+        for: 1m
+        labels:
+          severidad: media
+        annotations:
+          resumen: "Tasa alta de logins fallidos"
+          descripcion: "Más de 0.5 intentos fallidos por segundo en promedio durante 2 minutos."
+
+      - alert: AccesosDenegadosElevados
+        expr: increase(tiendasegura_acceso_denegado_total[5m]) > 5
+        for: 0m
+        labels:
+          severidad: media
+        annotations:
+          resumen: "Aumento de accesos denegados (403)"
+          descripcion: "Más de 5 accesos denegados por control de acceso en 5 minutos: posible intento de IDOR o escalación de privilegios."
+
+      - alert: AplicacionCaida
+        expr: up{job="tiendasegura"} == 0
+        for: 30s
+        labels:
+          severidad: critica
+        annotations:
+          resumen: "TiendaSegura no responde"
+          descripcion: "Prometheus no puede obtener métricas de la aplicación hace más de 30 segundos."
