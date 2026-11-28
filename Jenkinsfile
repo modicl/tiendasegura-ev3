@@ -35,6 +35,12 @@ pipeline {
         }
 
         stage('2. Revisión de seguridad: SAST') {
+            steps {
+                sh 'mkdir -p reports'
+            }
+        }
+
+        stage('2b. SAST (en paralelo)') {
             parallel {
                 stage('Bandit (análisis estático Python)') {
                     steps {
