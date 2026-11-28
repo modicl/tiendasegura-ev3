@@ -1,1 +1,0 @@
-{"version":"1.186.0","results":[],"errors":[{"code":2,"level":"error","type":"SemgrepError","message":"Invalid scanning root: C:/Program Files/Git/src/app.py"}],"paths":{"scanned":[]},"engine_requested":"OSS","skipped_rules":[],"profiling_results":[]}
