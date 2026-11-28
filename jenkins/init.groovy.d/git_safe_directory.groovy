@@ -1,0 +1,6 @@
+def pb = new ProcessBuilder("git", "config", "--global", "--add", "safe.directory", "*")
+pb.environment().put("HOME", "/var/jenkins_home")
+pb.redirectErrorStream(true)
+def proc = pb.start()
+proc.waitFor()
+println("git safe.directory configurado: " + proc.exitValue())
