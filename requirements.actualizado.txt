@@ -9,7 +9,7 @@ click==8.5.1
 requests==2.34.2
 urllib3==2.8.0
 idna==3.20
-certifi==2026.11.20
+certifi==2026.10.18
 charset-normalizer==3.5.3
 prometheus-client==0.26.0
 prometheus-flask-exporter==0.23.2
