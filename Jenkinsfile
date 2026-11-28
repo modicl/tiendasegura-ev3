@@ -133,12 +133,20 @@ pipeline {
             steps {
                 sh '''
                     docker rm -f zap-scan >/dev/null 2>&1 || true
-                    docker create --name zap-scan --network ${RED_DOCKER} ghcr.io/zaproxy/zaproxy:2.17.0 \
+                    docker volume rm zap-wrk-${TAG} >/dev/null 2>&1 || true
+                    docker volume create zap-wrk-${TAG} >/dev/null
+                    # zap-baseline.py exige que /zap/wrk sea un punto de montaje real para
+                    # escribir los reportes (-r/-J); usamos un volumen Docker (no una ruta
+                    # del workspace de Jenkins, inválida aquí por ser contenedores "hermanos")
+                    # y le damos dueño "zap" antes de usarlo.
+                    docker run --rm -u 0 -v zap-wrk-${TAG}:/zap/wrk ghcr.io/zaproxy/zaproxy:2.17.0 chown -R zap:zap /zap/wrk
+                    docker create --name zap-scan --network ${RED_DOCKER} -v zap-wrk-${TAG}:/zap/wrk ghcr.io/zaproxy/zaproxy:2.17.0 \
                         zap-baseline.py -t http://${CONTENEDOR_APP}:5000 -r zap-report.html -J zap-report.json -I
                     docker start -a zap-scan | tee reports/zap-console.txt || true
                     docker cp zap-scan:/zap/wrk/zap-report.html reports/zap-report.html
                     docker cp zap-scan:/zap/wrk/zap-report.json reports/zap-report.json || true
                     docker rm -f zap-scan
+                    docker volume rm zap-wrk-${TAG} || true
                 '''
             }
             post {
