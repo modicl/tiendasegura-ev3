@@ -1,5 +1,5 @@
 # Imagen inicial de TiendaSegura (línea base, antes del endurecimiento)
-FROM python:3.12-slim AS base
+FROM python:3.15-slim AS base
 RUN apt-get update \
     && apt-get install -y --no-install-recommends iputils-ping curl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
